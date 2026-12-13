@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tata-mm-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: npx tsx server.ts
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGIN
+        value: https://rakshithmr123.github.io
+      - key: SAP_BASE_URL
+        value: https://sandbox.api.sap.com/s4hanacloud
+      - key: SAP_AUTH_TYPE
+        value: apikey
+      - key: SAP_API_KEY
+        sync: false
