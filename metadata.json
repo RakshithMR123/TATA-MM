@@ -1,0 +1,6 @@
+{
+  "name": "Meridian MM — SAP MM & Procure-to-Pay ERP",
+  "description": "Enterprise Material Management and Procure-to-Pay ERP with dual-currency INR/USD support, 2-tier approval workflows, Indian GST/HSN/e-Way Bill compliance, shipment tracking, and audited PO closure.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

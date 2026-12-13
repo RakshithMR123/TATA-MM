@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "accessControl": {
+      "policyMode": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.token.email === 'rakshithmr357@gmail.com' || (root.child('accessControl/allowedEmails').child(auth.token.email.toLowerCase().replace('.', ',')).child('active').val() === true && root.child('accessControl/allowedEmails').child(auth.token.email.toLowerCase().replace('.', ',')).child('is_admin').val() === true))"
+      },
+      "allowedEmails": {
+        ".read": "auth != null && (auth.token.email === 'rakshithmr357@gmail.com' || (root.child('accessControl/allowedEmails').child(auth.token.email.toLowerCase().replace('.', ',')).child('active').val() === true && root.child('accessControl/allowedEmails').child(auth.token.email.toLowerCase().replace('.', ',')).child('is_admin').val() === true))",
+        ".write": "auth != null && (auth.token.email === 'rakshithmr357@gmail.com' || (root.child('accessControl/allowedEmails').child(auth.token.email.toLowerCase().replace('.', ',')).child('active').val() === true && root.child('accessControl/allowedEmails').child(auth.token.email.toLowerCase().replace('.', ',')).child('is_admin').val() === true))",
+        "$emailKey": {
+          ".read": "auth != null && auth.token.email.toLowerCase().replace('.', ',') === $emailKey"
+        }
+      }
+    },
+    "workspaces": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'rakshithmr357@gmail.com')",
+        ".write": "auth != null && (auth.uid === $uid || auth.token.email === 'rakshithmr357@gmail.com')"
+      }
+    }
+  }
+}

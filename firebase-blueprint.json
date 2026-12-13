@@ -1,0 +1,522 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated TATA MM user profile record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Elevated administrator access directory.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "grantedAt"]
+    },
+    "ErpSetting": {
+      "title": "ErpSetting",
+      "description": "Per-workspace ERP FX rate and threshold settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fxRateUsdInr": { "type": "number", "minimum": 10, "maximum": 500 },
+        "approvalThresholdInr": { "type": "number", "minimum": 50000, "maximum": 50000 },
+        "seeded": { "type": "boolean" },
+        "updatedBy": {
+          "type": "string",
+          "enum": [
+            "Employee (End User)",
+            "Department Manager",
+            "Director (2nd Level Approver)",
+            "Procurement Officer",
+            "System Admin"
+          ]
+        },
+        "updatedAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "fxRateUsdInr",
+        "approvalThresholdInr",
+        "seeded",
+        "updatedBy",
+        "updatedAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "SAP Material Master (MM Code) catalog item with 8-digit HSN and GST slab.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mm_code": { "type": "string", "pattern": "^MM-(RAW|IT|OFF|MRO|PKG)-[0-9]{4}$", "maxLength": 20 },
+        "name": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": ["Raw Material", "IT Hardware", "Office Supplies", "MRO", "Packaging"]
+        },
+        "uom": { "type": "string", "enum": ["PCS", "KG", "LTR", "MTR", "BOX"] },
+        "hsn_code": { "type": "string", "pattern": "^[0-9]{8}$", "maxLength": 8 },
+        "gst_rate": { "type": "number", "enum": [0, 5, 12, 18, 28] },
+        "standard_price_inr": { "type": "number", "minimum": 0.01, "maximum": 100000000 },
+        "storage_location": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "created_at": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "mm_code",
+        "name",
+        "category",
+        "uom",
+        "hsn_code",
+        "gst_rate",
+        "standard_price_inr",
+        "storage_location",
+        "created_at",
+        "createdAt"
+      ]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Registered Vendor Master with Indian 15-char GSTIN or URP-EXPORT.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vendor_code": { "type": "string", "pattern": "^VND-[0-9]{4}$", "maxLength": 16 },
+        "name": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "gstin": {
+          "type": "string",
+          "pattern": "^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}|URP-EXPORT)$",
+          "maxLength": 15
+        },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254 },
+        "payment_terms": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "currency": { "type": "string", "enum": ["INR", "USD"] },
+        "location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "created_at": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "vendor_code",
+        "name",
+        "gstin",
+        "email",
+        "payment_terms",
+        "currency",
+        "location",
+        "created_at",
+        "createdAt"
+      ]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "Employee material request ticket linked to an MM code.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ticket_number": { "type": "string", "pattern": "^TKT-[0-9]{4}$", "maxLength": 16 },
+        "subject": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "material_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mm_code": { "type": "string", "maxLength": 20 },
+        "material_name": { "type": "string", "maxLength": 140 },
+        "material_uom": { "type": "string", "enum": ["PCS", "KG", "LTR", "MTR", "BOX"] },
+        "hsn_code": { "type": "string", "pattern": "^[0-9]{8}$", "maxLength": 8 },
+        "gst_rate": { "type": "number", "enum": [0, 5, 12, 18, 28] },
+        "quantity": { "type": "number", "minimum": 0.01, "maximum": 10000000 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "currency": { "type": "string", "enum": ["INR", "USD"] },
+        "estimated_unit_price": { "type": "number", "minimum": 0.01, "maximum": 100000000 },
+        "justification": { "type": "string", "minLength": 6, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Open", "Converted to PR", "Closed"] },
+        "linked_pr_number": { "type": ["string", "null"], "maxLength": 24 },
+        "created_by_role": { "type": "string", "maxLength": 40 },
+        "created_at": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "ticket_number",
+        "subject",
+        "department",
+        "material_id",
+        "mm_code",
+        "material_name",
+        "material_uom",
+        "hsn_code",
+        "gst_rate",
+        "quantity",
+        "priority",
+        "currency",
+        "estimated_unit_price",
+        "justification",
+        "status",
+        "linked_pr_number",
+        "created_by_role",
+        "created_at",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseRequisition": {
+      "title": "PurchaseRequisition",
+      "description": "Dual-currency Purchase Requisition with strict 2-tier (> ₹50,000 Director) approval lock.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "pr_number": { "type": "string", "pattern": "^PR-2026-[0-9]{4}$", "maxLength": 20 },
+        "ticket_id": { "type": ["string", "null"], "maxLength": 128 },
+        "ticket_number": { "type": ["string", "null"], "maxLength": 16 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "material_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mm_code": { "type": "string", "maxLength": 20 },
+        "material_name": { "type": "string", "maxLength": 140 },
+        "material_uom": { "type": "string", "enum": ["PCS", "KG", "LTR", "MTR", "BOX"] },
+        "hsn_code": { "type": "string", "pattern": "^[0-9]{8}$", "maxLength": 8 },
+        "storage_location": { "type": "string", "maxLength": 60 },
+        "quantity": { "type": "number", "minimum": 0.01, "maximum": 10000000 },
+        "currency": { "type": "string", "enum": ["INR", "USD"] },
+        "unit_price": { "type": "number", "minimum": 0.01, "maximum": 100000000 },
+        "subtotal": { "type": "number", "minimum": 0.01 },
+        "gst_rate": { "type": "number", "enum": [0, 5, 12, 18, 28] },
+        "gst_amount": { "type": "number", "minimum": 0 },
+        "grand_total": { "type": "number", "minimum": 0.01 },
+        "fx_rate_used": { "type": "number", "minimum": 10, "maximum": 500 },
+        "inr_equivalent_total": { "type": "number", "minimum": 0.01 },
+        "requires_director_approval": { "type": "number", "enum": [0, 1] },
+        "justification": { "type": "string", "minLength": 6, "maxLength": 500 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending Manager Approval",
+            "Pending Director Approval",
+            "Approved",
+            "Rejected"
+          ]
+        },
+        "manager_comment": { "type": ["string", "null"], "maxLength": 500 },
+        "manager_reviewed_at": { "type": ["string", "null"], "maxLength": 40 },
+        "director_comment": { "type": ["string", "null"], "maxLength": 500 },
+        "director_reviewed_at": { "type": ["string", "null"], "maxLength": 40 },
+        "is_locked": { "type": "number", "enum": [0, 1] },
+        "converted_po_number": { "type": ["string", "null"], "maxLength": 20 },
+        "created_by_role": { "type": "string", "maxLength": 40 },
+        "created_at": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "pr_number",
+        "ticket_id",
+        "ticket_number",
+        "department",
+        "material_id",
+        "mm_code",
+        "material_name",
+        "material_uom",
+        "hsn_code",
+        "storage_location",
+        "quantity",
+        "currency",
+        "unit_price",
+        "subtotal",
+        "gst_rate",
+        "gst_amount",
+        "grand_total",
+        "fx_rate_used",
+        "inr_equivalent_total",
+        "requires_director_approval",
+        "justification",
+        "status",
+        "manager_comment",
+        "manager_reviewed_at",
+        "director_comment",
+        "director_reviewed_at",
+        "is_locked",
+        "converted_po_number",
+        "created_by_role",
+        "created_at",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Official Purchase Order with 5-stage logistics, 12-digit e-Way Bill, and 3-Way Match GRN closure.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "po_number": { "type": "string", "pattern": "^PO-2026-[0-9]{4}$", "maxLength": 20 },
+        "pr_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "pr_number": { "type": "string", "pattern": "^PR-2026-[0-9]{4}$", "maxLength": 20 },
+        "vendor_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vendor_code": { "type": "string", "maxLength": 16 },
+        "vendor_name": { "type": "string", "maxLength": 140 },
+        "vendor_gstin": {
+          "type": "string",
+          "pattern": "^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}|URP-EXPORT)$",
+          "maxLength": 15
+        },
+        "vendor_email": { "type": "string", "format": "email", "maxLength": 254 },
+        "vendor_payment_terms": { "type": "string", "maxLength": 40 },
+        "vendor_location": { "type": "string", "maxLength": 120 },
+        "material_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mm_code": { "type": "string", "maxLength": 20 },
+        "material_name": { "type": "string", "maxLength": 140 },
+        "material_uom": { "type": "string", "enum": ["PCS", "KG", "LTR", "MTR", "BOX"] },
+        "hsn_code": { "type": "string", "pattern": "^[0-9]{8}$", "maxLength": 8 },
+        "quantity": { "type": "number", "minimum": 0.01 },
+        "currency": { "type": "string", "enum": ["INR", "USD"] },
+        "unit_price": { "type": "number", "minimum": 0.01 },
+        "subtotal": { "type": "number", "minimum": 0.01 },
+        "gst_rate": { "type": "number", "enum": [0, 5, 12, 18, 28] },
+        "gst_amount": { "type": "number", "minimum": 0 },
+        "grand_total": { "type": "number", "minimum": 0.01 },
+        "fx_rate_used": { "type": "number", "minimum": 10, "maximum": 500 },
+        "inr_equivalent_total": { "type": "number", "minimum": 0.01 },
+        "expected_delivery_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "delivery_location": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Open", "Closed"] },
+        "logistics_stage": { "type": "number", "minimum": 1, "maximum": 5 },
+        "transporter_name": { "type": ["string", "null"], "maxLength": 120 },
+        "awb_number": { "type": ["string", "null"], "maxLength": 60 },
+        "updated_eta": { "type": ["string", "null"], "maxLength": 10 },
+        "eway_bill_number": { "type": ["string", "null"], "pattern": "^[0-9]{12}$", "maxLength": 12 },
+        "grn_number": { "type": ["string", "null"], "pattern": "^GRN-2026-[0-9]{4}$", "maxLength": 20 },
+        "received_quantity": { "type": ["number", "null"] },
+        "vendor_invoice_number": { "type": ["string", "null"], "maxLength": 60 },
+        "three_way_match": { "type": "number", "enum": [0, 1] },
+        "settlement_notes": { "type": ["string", "null"], "maxLength": 600 },
+        "closed_by_role": { "type": ["string", "null"], "maxLength": 40 },
+        "closed_at": { "type": ["string", "null"], "maxLength": 40 },
+        "created_by_role": { "type": "string", "maxLength": 40 },
+        "created_at": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "po_number",
+        "pr_id",
+        "pr_number",
+        "vendor_id",
+        "vendor_code",
+        "vendor_name",
+        "vendor_gstin",
+        "vendor_email",
+        "vendor_payment_terms",
+        "vendor_location",
+        "material_id",
+        "mm_code",
+        "material_name",
+        "material_uom",
+        "hsn_code",
+        "quantity",
+        "currency",
+        "unit_price",
+        "subtotal",
+        "gst_rate",
+        "gst_amount",
+        "grand_total",
+        "fx_rate_used",
+        "inr_equivalent_total",
+        "expected_delivery_date",
+        "delivery_location",
+        "status",
+        "logistics_stage",
+        "transporter_name",
+        "awb_number",
+        "updated_eta",
+        "eway_bill_number",
+        "grn_number",
+        "received_quantity",
+        "vendor_invoice_number",
+        "three_way_match",
+        "settlement_notes",
+        "closed_by_role",
+        "closed_at",
+        "created_by_role",
+        "created_at",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable chronological compliance audit log entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "timestamp": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "role": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "module": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "document_id": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "details": { "type": "string", "minLength": 2, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "timestamp",
+        "role",
+        "action",
+        "module",
+        "document_id",
+        "details",
+        "createdAt"
+      ]
+    },
+    "EmailRule": {
+      "title": "EmailRule",
+      "description": "Automated P2P workflow email trigger configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "event_key": {
+          "type": "string",
+          "enum": [
+            "PR_PENDING_MANAGER",
+            "PR_ESCALATED_DIRECTOR",
+            "PR_DECISION",
+            "PO_ISSUED_VENDOR",
+            "LOGISTICS_DISPATCHED",
+            "GRN_PO_CLOSED"
+          ]
+        },
+        "label": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "enabled": { "type": "number", "enum": [0, 1] },
+        "recipient_override": { "type": ["string", "null"], "maxLength": 254 },
+        "updated_at": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "updated_by": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "event_key",
+        "label",
+        "description",
+        "enabled",
+        "recipient_override",
+        "updated_at",
+        "updated_by",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailNotification": {
+      "title": "EmailNotification",
+      "description": "Immutable log of dispatched automated workflow emails.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "event_key": {
+          "type": "string",
+          "enum": [
+            "PR_PENDING_MANAGER",
+            "PR_ESCALATED_DIRECTOR",
+            "PR_DECISION",
+            "PO_ISSUED_VENDOR",
+            "LOGISTICS_DISPATCHED",
+            "GRN_PO_CLOSED"
+          ]
+        },
+        "document_id": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "recipient_email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254 },
+        "cc_email": { "type": ["string", "null"], "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "body_text": { "type": "string", "minLength": 5, "maxLength": 4000 },
+        "delivery_status": {
+          "type": "string",
+          "enum": ["Sent via SMTP", "Logged (SMTP Preview)", "Failed"]
+        },
+        "provider_message_id": { "type": ["string", "null"], "maxLength": 200 },
+        "error_message": { "type": ["string", "null"], "maxLength": 500 },
+        "triggered_by_role": { "type": "string", "maxLength": 40 },
+        "created_at": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "event_key",
+        "document_id",
+        "recipient_email",
+        "cc_email",
+        "subject",
+        "body_text",
+        "delivery_status",
+        "provider_message_id",
+        "error_message",
+        "triggered_by_role",
+        "created_at",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Signed-in user profiles (private to owner and admins)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Administrator registry (admin-only access)."
+    },
+    "/erpSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/ErpSetting" },
+      "description": "Per-user TATA MM workspace FX rate and threshold settings."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/Material" },
+      "description": "Material Master (MM Code) items scoped by ownerId."
+    },
+    "/vendors/{vendorId}": {
+      "schema": { "$ref": "#/entities/Vendor" },
+      "description": "Vendor Master with GSTIN/URP-EXPORT compliance scoped by ownerId."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/Ticket" },
+      "description": "Employee material request tickets scoped by ownerId."
+    },
+    "/requisitions/{prId}": {
+      "schema": { "$ref": "#/entities/PurchaseRequisition" },
+      "description": "Purchase Requisitions with strict 2-tier approval rules scoped by ownerId."
+    },
+    "/purchaseOrders/{poId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Purchase Orders with logistics, e-Way Bill, and 3-Way Match GRN closure scoped by ownerId."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only compliance audit trail scoped by ownerId."
+    },
+    "/emailRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/EmailRule" },
+      "description": "Automated email notification trigger rules scoped by ownerId."
+    },
+    "/emailNotifications/{emailId}": {
+      "schema": { "$ref": "#/entities/EmailNotification" },
+      "description": "Immutable dispatched workflow email outbox ledger scoped by ownerId."
+    }
+  }
+}
