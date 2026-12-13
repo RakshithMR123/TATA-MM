@@ -1,8 +1,10 @@
+const ASSET_BASE = import.meta.env.BASE_URL || './';
+
 export function TataBrandLogo({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
   const imgClass = size === 'lg' ? 'h-10 w-auto' : 'h-7 w-auto';
   return (
     <img
-      src="/assets/aistudio/image_3a2f61e9.png"
+      src={`${ASSET_BASE}assets/aistudio/image_3a2f61e9.png`}
       alt="TATA Logo"
       referrerPolicy="no-referrer"
       className={`${imgClass} object-contain brightness-125 contrast-110 shrink-0 select-none`}
@@ -26,7 +28,7 @@ export function TataWordmark({
   return (
     <span className={`inline-flex items-center ${gapClass} shrink-0 select-none`}>
       <img
-        src="/assets/aistudio/image_6418b47e.png"
+        src={`${ASSET_BASE}assets/aistudio/image_6418b47e.png`}
         alt="TATA"
         referrerPolicy="no-referrer"
         className={`${imgClass} object-contain shrink-0 ${filterClass}`}

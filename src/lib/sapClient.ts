@@ -8,6 +8,20 @@ import type {
   SapStatusSummary,
 } from '../types/erp';
 
+const API_BASE = String(import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
+function isStaticGithubPagesWithoutBackend(): boolean {
+  if (API_BASE) return false;
+  if (typeof window === 'undefined') return false;
+  return window.location.hostname.endsWith('.github.io');
+}
+
+function resolveApiUrl(path: string): string {
+  return API_BASE ? `${API_BASE}${path}` : path;
+}
+
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const user = auth.currentUser;
   if (!user) {
@@ -24,8 +38,14 @@ async function sapFetch<T>(
   path: string,
   options?: { method?: 'GET' | 'POST'; body?: unknown }
 ): Promise<T> {
+  if (isStaticGithubPagesWithoutBackend()) {
+    throw new Error(
+      'GitHub Pages hosts static frontend files only. Set repository variable VITE_API_BASE_URL to a hosted TATA MM Node backend to use live SAP OData APIs from github.io.'
+    );
+  }
+
   const headers = await getAuthHeaders();
-  const res = await fetch(path, {
+  const res = await fetch(resolveApiUrl(path), {
     method: options?.method ?? 'GET',
     headers,
     body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -55,6 +75,23 @@ async function sapFetch<T>(
 }
 
 export async function fetchSapStatus(): Promise<SapStatusSummary> {
+  if (isStaticGithubPagesWithoutBackend()) {
+    return {
+      configured: false,
+      host: null,
+      client: null,
+      authType: 'apikey',
+      missingVars: ['VITE_API_BASE_URL'],
+      configError:
+        'Hosted on GitHub Pages (static site). Firebase Auth, Realtime Database, PDF/CSV exports, and all ERP modules run natively here; connect a Node API server via VITE_API_BASE_URL to enable server-side SAP OData calls.',
+      services: {
+        purchaseRequisition: '/sap/opu/odata/sap/API_PURCHASEREQ_PROCESS_SRV',
+        purchaseOrder: '/sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV',
+        materialMaster: '/sap/opu/odata/sap/API_PRODUCT_SRV',
+        materialDocument: '/sap/opu/odata/sap/API_MATERIAL_DOCUMENT_SRV',
+      },
+    };
+  }
   return sapFetch<SapStatusSummary>('/api/sap/status', { method: 'GET' });
 }
 

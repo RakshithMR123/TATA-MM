@@ -307,14 +307,26 @@ function normalizeEmailNotification(
   };
 }
 
+const SMTP_API_BASE = String(import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
+function hasSmtpBackend(): boolean {
+  if (SMTP_API_BASE) return true;
+  if (typeof window === 'undefined') return true;
+  return !window.location.hostname.endsWith('.github.io');
+}
+
 async function fetchSmtpStatus(): Promise<SmtpStatus> {
-  try {
-    const res = await fetch('/api/smtp/status');
-    if (res.ok) {
-      return (await res.json()) as SmtpStatus;
+  if (hasSmtpBackend()) {
+    try {
+      const res = await fetch(`${SMTP_API_BASE}/api/smtp/status`);
+      if (res.ok) {
+        return (await res.json()) as SmtpStatus;
+      }
+    } catch {
+      // Fallback when running purely client-side
     }
-  } catch {
-    // Fallback when running purely client-side
   }
   return {
     configured: false,
@@ -334,21 +346,23 @@ async function relaySmtpEmail(payload: {
   messageId: string | null;
   errorMessage: string | null;
 }> {
-  try {
-    const res = await fetch('/api/smtp/deliver', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      return (await res.json()) as {
-        status: 'Sent via SMTP' | 'Logged (SMTP Preview)' | 'Failed';
-        messageId: string | null;
-        errorMessage: string | null;
-      };
+  if (hasSmtpBackend()) {
+    try {
+      const res = await fetch(`${SMTP_API_BASE}/api/smtp/deliver`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        return (await res.json()) as {
+          status: 'Sent via SMTP' | 'Logged (SMTP Preview)' | 'Failed';
+          messageId: string | null;
+          errorMessage: string | null;
+        };
+      }
+    } catch {
+      // Graceful preview fallback
     }
-  } catch {
-    // Graceful preview fallback
   }
   return {
     status: 'Logged (SMTP Preview)',
